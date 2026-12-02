@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: skillverge-config
+  namespace: skillverge
+data:
+  SCENARIO_ENGINE_URL: "http://scenario-engine:8082"
+  EVENT_LEDGER_URL: "http://event-ledger:8083"
+  DB_USER: "skillverge"

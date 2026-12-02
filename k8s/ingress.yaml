@@ -1,0 +1,53 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: skillverge-ingress
+  namespace: skillverge
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /gw
+            pathType: Prefix
+            backend:
+              service:
+                name: session-gateway
+                port:
+                  number: 8081
+          - path: /api/v1/gateway
+            pathType: Prefix
+            backend:
+              service:
+                name: session-gateway
+                port:
+                  number: 8081
+          - path: /api/v1/scenarios
+            pathType: Prefix
+            backend:
+              service:
+                name: scenario-engine
+                port:
+                  number: 8082
+          - path: /api/v1/ledger
+            pathType: Prefix
+            backend:
+              service:
+                name: event-ledger
+                port:
+                  number: 8083
+          - path: /api/v1/evaluations
+            pathType: Prefix
+            backend:
+              service:
+                name: evaluator-service
+                port:
+                  number: 8084
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80

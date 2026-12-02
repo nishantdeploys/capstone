@@ -1,0 +1,26 @@
+# Compiled artifacts
+target/
+build/
+dist/
+out/
+*.class
+*.jar
+*.war
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+.vite/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.local
+*.local
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

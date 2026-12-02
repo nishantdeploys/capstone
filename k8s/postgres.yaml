@@ -1,0 +1,259 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-gateway
+  namespace: skillverge
+spec:
+  selector:
+    app: postgres-gateway
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres-gateway
+  namespace: skillverge
+spec:
+  serviceName: postgres-gateway
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-gateway
+  template:
+    metadata:
+      labels:
+        app: postgres-gateway
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: skillverge_gateway
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: skillverge-config
+                  key: DB_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: skillverge-db-secret
+                  key: DB_PASSWORD
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-scenario
+  namespace: skillverge
+spec:
+  selector:
+    app: postgres-scenario
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres-scenario
+  namespace: skillverge
+spec:
+  serviceName: postgres-scenario
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-scenario
+  template:
+    metadata:
+      labels:
+        app: postgres-scenario
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: skillverge_scenario
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: skillverge-config
+                  key: DB_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: skillverge-db-secret
+                  key: DB_PASSWORD
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-ledger
+  namespace: skillverge
+spec:
+  selector:
+    app: postgres-ledger
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres-ledger
+  namespace: skillverge
+spec:
+  serviceName: postgres-ledger
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-ledger
+  template:
+    metadata:
+      labels:
+        app: postgres-ledger
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: skillverge_ledger
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: skillverge-config
+                  key: DB_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: skillverge-db-secret
+                  key: DB_PASSWORD
+          resources:
+            requests:
+              cpu: 150m
+              memory: 256Mi
+            limits:
+              cpu: 750m
+              memory: 1Gi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-evaluator
+  namespace: skillverge
+spec:
+  selector:
+    app: postgres-evaluator
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres-evaluator
+  namespace: skillverge
+spec:
+  serviceName: postgres-evaluator
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-evaluator
+  template:
+    metadata:
+      labels:
+        app: postgres-evaluator
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: skillverge_evaluator
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: skillverge-config
+                  key: DB_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: skillverge-db-secret
+                  key: DB_PASSWORD
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi

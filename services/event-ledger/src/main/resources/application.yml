@@ -1,0 +1,18 @@
+server:
+  port: ${SERVER_PORT:8083}
+
+spring:
+  application:
+    name: event-ledger
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5435/skillverge_ledger}
+    username: ${DB_USER:skillverge}
+    password: ${DB_PASSWORD:skillverge}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC

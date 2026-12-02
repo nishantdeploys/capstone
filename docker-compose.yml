@@ -1,0 +1,141 @@
+services:
+  postgres-gateway:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: skillverge_gateway
+      POSTGRES_USER: ${DB_USER:-skillverge}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-skillverge}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg_gateway_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skillverge -d skillverge_gateway"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres-scenario:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: skillverge_scenario
+      POSTGRES_USER: ${DB_USER:-skillverge}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-skillverge}
+    ports:
+      - "5434:5432"
+    volumes:
+      - pg_scenario_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skillverge -d skillverge_scenario"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres-ledger:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: skillverge_ledger
+      POSTGRES_USER: ${DB_USER:-skillverge}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-skillverge}
+    ports:
+      - "5435:5432"
+    volumes:
+      - pg_ledger_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skillverge -d skillverge_ledger"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres-evaluator:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: skillverge_evaluator
+      POSTGRES_USER: ${DB_USER:-skillverge}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-skillverge}
+    ports:
+      - "5436:5432"
+    volumes:
+      - pg_evaluator_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skillverge -d skillverge_evaluator"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  event-ledger:
+    build: ./services/event-ledger
+    environment:
+      SERVER_PORT: 8083
+      DB_URL: jdbc:postgresql://postgres-ledger:5432/skillverge_ledger
+      DB_USER: ${DB_USER:-skillverge}
+      DB_PASSWORD: ${DB_PASSWORD:-skillverge}
+    ports:
+      - "8083:8083"
+    depends_on:
+      postgres-ledger:
+        condition: service_healthy
+
+  scenario-engine:
+    build: ./services/scenario-engine
+    environment:
+      SERVER_PORT: 8082
+      DB_URL: jdbc:postgresql://postgres-scenario:5432/skillverge_scenario
+      DB_USER: ${DB_USER:-skillverge}
+      DB_PASSWORD: ${DB_PASSWORD:-skillverge}
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres-scenario:
+        condition: service_healthy
+
+  session-gateway:
+    build: ./services/session-gateway
+    environment:
+      SERVER_PORT: 8081
+      DB_URL: jdbc:postgresql://postgres-gateway:5432/skillverge_gateway
+      DB_USER: ${DB_USER:-skillverge}
+      DB_PASSWORD: ${DB_PASSWORD:-skillverge}
+      SCENARIO_ENGINE_URL: http://scenario-engine:8082
+      EVENT_LEDGER_URL: http://event-ledger:8083
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres-gateway:
+        condition: service_healthy
+      scenario-engine:
+        condition: service_started
+      event-ledger:
+        condition: service_started
+
+  evaluator-service:
+    build: ./services/evaluator-service
+    environment:
+      SERVER_PORT: 8084
+      DB_URL: jdbc:postgresql://postgres-evaluator:5432/skillverge_evaluator
+      DB_USER: ${DB_USER:-skillverge}
+      DB_PASSWORD: ${DB_PASSWORD:-skillverge}
+      EVENT_LEDGER_URL: http://event-ledger:8083
+    ports:
+      - "8084:8084"
+    depends_on:
+      postgres-evaluator:
+        condition: service_healthy
+      event-ledger:
+        condition: service_started
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:8080"
+    depends_on:
+      - session-gateway
+      - scenario-engine
+      - event-ledger
+      - evaluator-service
+
+volumes:
+  pg_gateway_data:
+  pg_scenario_data:
+  pg_ledger_data:
+  pg_evaluator_data:

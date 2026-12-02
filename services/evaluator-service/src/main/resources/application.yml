@@ -1,0 +1,21 @@
+server:
+  port: ${SERVER_PORT:8084}
+
+spring:
+  application:
+    name: evaluator-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5436/skillverge_evaluator}
+    username: ${DB_USER:skillverge}
+    password: ${DB_PASSWORD:skillverge}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+skillverge:
+  event-ledger-url: ${EVENT_LEDGER_URL:http://localhost:8083}
